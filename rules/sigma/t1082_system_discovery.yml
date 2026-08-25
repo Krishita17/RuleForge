@@ -1,0 +1,25 @@
+title: System Information Discovery via Native Tools
+id: rf-hand-t1082
+status: experimental
+description: >
+  Detects discovery utilities (systeminfo, whoami, net) spawned from cmd.exe.
+  Keying on the cmd.exe parent separates attacker-style discovery bursts from
+  benign admin usage launched interactively from explorer.exe.
+author: Krishita Sanjay Choksi
+logsource:
+  category: process_creation
+detection:
+  selection_tools:
+    process.name|endswith:
+      - systeminfo.exe
+      - whoami.exe
+      - net.exe
+  selection_parent:
+    process.parent_name|endswith: cmd.exe
+  condition: selection_tools and selection_parent
+falsepositives:
+  - Batch scripts run by administrators from cmd.exe
+level: medium
+tags:
+  - attack.t1082
+  - attack.discovery

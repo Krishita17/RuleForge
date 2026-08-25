@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Pipeline outputs (regenerate with `make run`)
+artifacts/
+rules/sigma/ml_drafted/
+
+# Fetched third-party rule sets (fetch with scripts/fetch_public_rules.sh)
+external/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

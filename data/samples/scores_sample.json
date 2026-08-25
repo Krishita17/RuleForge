@@ -1,0 +1,382 @@
+[
+  {
+    "rule_title": "Credential Store Read (shadow-like file)",
+    "attack_id": "T1003",
+    "source": "handwritten",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 0.8333,
+    "quality": 0.9583,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 0.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "Cron Job Persistence via /etc/cron.d",
+    "attack_id": "T1053.003",
+    "source": "handwritten",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "PowerShell Encoded Command Execution",
+    "attack_id": "T1059.001",
+    "source": "handwritten",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 0.7733,
+    "quality": 0.9433,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 0.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 0.64,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "Regular Low-Jitter C2 Beacon",
+    "attack_id": "T1071",
+    "source": "handwritten",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 0.8333,
+    "quality": 0.9583,
+    "n_attack": 150,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 0.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "System Information Discovery via Native Tools",
+    "attack_id": "T1082",
+    "source": "handwritten",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 0.8333,
+    "quality": 0.9583,
+    "n_attack": 75,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 0.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "Registry Run Key Persistence",
+    "attack_id": "T1547.001",
+    "source": "handwritten",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "Public: any powershell.exe",
+    "attack_id": "T1059.001",
+    "source": "public",
+    "coverage": 1.0,
+    "fp_rate": 0.0473,
+    "evasion_res": 0.8333,
+    "quality": 0.9441,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 0.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "Public: discovery tool by name",
+    "attack_id": "T1082",
+    "source": "public",
+    "coverage": 1.0,
+    "fp_rate": 0.1035,
+    "evasion_res": 0.8333,
+    "quality": 0.9273,
+    "n_attack": 75,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 0.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "Public: any Run key write",
+    "attack_id": "T1547.001",
+    "source": "public",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "Public: any cat of a file",
+    "attack_id": "T1003",
+    "source": "public",
+    "coverage": 1.0,
+    "fp_rate": 0.0578,
+    "evasion_res": 0.8333,
+    "quality": 0.941,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 0.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "Public: any 443 connection",
+    "attack_id": "T1071",
+    "source": "public",
+    "coverage": 1.0,
+    "fp_rate": 0.2092,
+    "evasion_res": 1.0,
+    "quality": 0.9372,
+    "n_attack": 150,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "ML-drafted: PowerShell Encoded Command",
+    "attack_id": "T1059.001",
+    "source": "ml-drafted",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "ML-drafted: System Information Discovery",
+    "attack_id": "T1082",
+    "source": "ml-drafted",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 75,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "ML-drafted: Registry Run Key Persistence",
+    "attack_id": "T1547.001",
+    "source": "ml-drafted",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "ML-drafted: Cron Job Persistence",
+    "attack_id": "T1053.003",
+    "source": "ml-drafted",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "ML-drafted: OS Credential Access",
+    "attack_id": "T1003",
+    "source": "ml-drafted",
+    "coverage": 1.0,
+    "fp_rate": 0.0578,
+    "evasion_res": 0.8333,
+    "quality": 0.941,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 0.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "ML-drafted: C2 Beacon",
+    "attack_id": "T1071",
+    "source": "ml-drafted",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 0.8333,
+    "quality": 0.9583,
+    "n_attack": 150,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 0.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "RuleForge_Dropper_Marker",
+    "attack_id": "T1105",
+    "source": "handwritten",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "RuleForge_Cron_Persistence",
+    "attack_id": "T1053.003",
+    "source": "handwritten",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "RF_ML_T1105",
+    "attack_id": "T1105",
+    "source": "ml-drafted",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  }
+]

@@ -1,0 +1,18 @@
+title: Cron Job Persistence via /etc/cron.d
+id: rf-hand-t1053-003
+status: experimental
+description: Detects writes of new job files under /etc/cron.d used for persistence.
+author: Krishita Sanjay Choksi
+logsource:
+  category: file_write
+  product: linux
+detection:
+  selection:
+    file.target_filename|contains: /etc/cron.d/
+  condition: selection
+falsepositives:
+  - Package managers installing scheduled jobs
+level: medium
+tags:
+  - attack.t1053.003
+  - attack.persistence

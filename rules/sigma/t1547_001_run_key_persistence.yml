@@ -1,0 +1,18 @@
+title: Registry Run Key Persistence
+id: rf-hand-t1547-001
+status: experimental
+description: Detects creation of a persistence entry under CurrentVersion\Run.
+author: Krishita Sanjay Choksi
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    registry.key|contains: \CurrentVersion\Run
+  condition: selection
+falsepositives:
+  - Legitimate installers registering auto-start entries
+level: high
+tags:
+  - attack.t1547.001
+  - attack.persistence

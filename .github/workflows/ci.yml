@@ -1,0 +1,38 @@
+name: RuleForge CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run tests
+        run: python tests/test_pipeline.py
+
+      - name: Run pipeline
+        run: python run_pipeline.py --out artifacts
+
+      - name: Render figures
+        run: python figures/make_figures.py --artifacts artifacts --out figures
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruleforge-artifacts
+          path: |
+            artifacts/
+            figures/*.png

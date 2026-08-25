@@ -1,0 +1,24 @@
+title: PowerShell Encoded Command Execution
+id: rf-hand-t1059-001
+status: experimental
+description: >
+  Detects powershell.exe launched with an encoded command and a hidden window,
+  a common execution/obfuscation pattern.
+author: Krishita Sanjay Choksi
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    process.name|endswith: powershell.exe
+  selection_flags:
+    process.command_line|contains:
+      - " -enc "
+      - " -EncodedCommand "
+  condition: selection_img and selection_flags
+falsepositives:
+  - Rare admin automation that legitimately base64-encodes commands
+level: high
+tags:
+  - attack.t1059.001
+  - attack.execution

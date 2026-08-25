@@ -1,0 +1,22 @@
+title: Regular Low-Jitter C2 Beacon
+id: rf-hand-t1071
+status: experimental
+description: >
+  Detects beacon-shaped network traffic: small, uniform outbound payloads on a
+  regular ~30s cadence to a single destination port. Benign browsing sends
+  larger, irregular payloads and is excluded by the size bound.
+author: Krishita Sanjay Choksi
+logsource:
+  category: network_connection
+detection:
+  selection:
+    network.beacon_interval|lte: 35
+    network.bytes_sent|lte: 300
+    network.dest_port|equals: 443
+  condition: selection
+falsepositives:
+  - Lightweight polling agents with fixed intervals (allow-list known agents)
+level: medium
+tags:
+  - attack.t1071
+  - attack.command-and-control

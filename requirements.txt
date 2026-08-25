@@ -1,0 +1,9 @@
+# Core pipeline (telemetry -> diff -> draft -> score -> report)
+PyYAML>=6.0
+
+# Figures (figures/make_figures.py)
+matplotlib>=3.6
+numpy>=1.23
+
+# Optional: tests
+# pytest>=7.0
