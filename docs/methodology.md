@@ -55,6 +55,25 @@ name collapses under `rename_binary`; a rule anchored on behavior survives.
   real captures? (report the gap)
 - **ATT&CK coverage:** where do detection gaps cluster?
 
+## Evasion-aware auto-hardening
+
+`ruleforge/harden.py` treats the mutator as an adversary in the drafting loop
+(adversarial augmentation). It builds an augmented positive set from the original
+attack events plus behavior-preserving mutated variants, then selects predicates
+that are (a) high-precision on the original attack, (b) low FP against benign,
+and (c) *mutation-invariant* — high recall across the augmented set. Because
+predicates are AND-ed, a rule is only as robust as its weakest predicate, so
+hardening admits only the top recall tier and orders it by information gain. The
+result is re-scored against the mutation suite to quantify the gain, and the
+method is honest about fundamental evasions (e.g. breaking a beacon's cadence)
+that no single-event rule can recover.
+
+## ATT&CK Navigator export
+
+`ruleforge/navigator.py` writes an ATT&CK Navigator layer JSON, scoring each
+covered technique 0–100 from its best rule's coverage / evasion / (1 − FP) so
+detection posture is viewable on the official ATT&CK matrix.
+
 ## Reproducibility
 
 Everything is seeded (`--seed`, default 1710). `python run_pipeline.py` +

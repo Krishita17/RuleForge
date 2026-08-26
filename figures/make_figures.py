@@ -28,9 +28,12 @@ import matplotlib.pyplot as plt  # noqa: E402
 SOURCE_COLOR = {
     "handwritten": "#2563eb",
     "ml-drafted": "#16a34a",
+    "ml-hardened": "#7c3aed",
     "public": "#dc2626",
 }
-SOURCE_MARKER = {"handwritten": "o", "ml-drafted": "s", "public": "^"}
+SOURCE_MARKER = {
+    "handwritten": "o", "ml-drafted": "s", "ml-hardened": "D", "public": "^",
+}
 
 
 def _load(artifacts):
@@ -159,6 +162,36 @@ def fig_fp_vs_noise(out):
     plt.close(fig)
 
 
+def fig_hardening_gains(scores, out):
+    """Evasion resistance before vs after auto-hardening, per technique."""
+    import numpy as np
+    base = {s["attack_id"]: s for s in scores if s["source"] == "ml-drafted"}
+    hard = {s["attack_id"]: s for s in scores if s["source"] == "ml-hardened"}
+    tids = sorted(set(base) & set(hard))
+    if not tids:
+        return
+    b = [base[t]["evasion_res"] for t in tids]
+    h = [hard[t]["evasion_res"] for t in tids]
+    y = np.arange(len(tids))
+    fig, ax = plt.subplots(figsize=(8, 0.6 * len(tids) + 2))
+    ax.barh(y - 0.2, b, height=0.38, color="#16a34a", label="ml-drafted (baseline)")
+    ax.barh(y + 0.2, h, height=0.38, color="#7c3aed", label="ml-hardened")
+    for i, t in enumerate(tids):
+        if hard[t]["evasion_res"] > base[t]["evasion_res"] + 1e-9:
+            ax.annotate("↑ hardened", (max(b[i], h[i]) + 0.02, i),
+                        va="center", fontsize=8, color="#7c3aed")
+    ax.set_yticks(y)
+    ax.set_yticklabels(tids)
+    ax.set_xlabel("Evasion resistance (fraction of mutations still caught) →")
+    ax.set_xlim(0, 1.25)
+    ax.set_title("Evasion-Aware Auto-Hardening\nmutation-invariant redraft vs baseline ML draft",
+                 fontsize=11, fontweight="bold")
+    ax.legend(loc="lower right")
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, "hardening_gains.png"), dpi=150)
+    plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--artifacts", default="artifacts")
@@ -171,9 +204,10 @@ def main():
     fig_heatmap(coverage, args.out)
     fig_evasion(scores, args.out)
     fig_fp_vs_noise(args.out)
+    fig_hardening_gains(scores, args.out)
     print(f"Figures written to {args.out}/:")
     for f in ("detection_scoreboard.png", "attack_coverage_heatmap.png",
-              "evasion_resistance.png", "fp_vs_noise.png"):
+              "evasion_resistance.png", "fp_vs_noise.png", "hardening_gains.png"):
         print(f"  - {os.path.join(args.out, f)}")
 
 

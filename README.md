@@ -34,8 +34,10 @@ RuleForge is a self-contained, reproducible lab that:
    reality, not silence.
 3. **ML-drafts candidate Sigma/YARA rules** from what statistically separates
    attack telemetry from benign.
-4. **Scores every rule** — coverage, FP rate, and evasion-robustness — and maps
-   results onto MITRE ATT&CK.
+4. **Auto-hardens rules against evasion** by putting the mutator in the drafting
+   loop (adversarial augmentation → mutation-invariant rule selection).
+5. **Scores every rule** — coverage, FP rate, and evasion-robustness — maps
+   results onto MITRE ATT&CK, and exports an **ATT&CK Navigator layer**.
 
 Everything runs **offline** on synthetic telemetry, so anyone who clones the
 repo reproduces every number and figure with two commands — no VM required.
@@ -87,8 +89,8 @@ make install && make all
 ```
 
 Outputs land in `artifacts/` (`telemetry.jsonl`, `scores.json`, `coverage.json`,
-`detection_report.md`) and `figures/` (four PNGs). The core pipeline needs only
-**PyYAML**; figures add **matplotlib**/**numpy**.
+`attack_navigator_layer.json`, `detection_report.md`) and `figures/` (five PNGs).
+The core pipeline needs only **PyYAML**; figures add **matplotlib**/**numpy**.
 
 Run the tests:
 
@@ -144,6 +146,44 @@ rule a human can read and a SIEM can run, so the drafter:
 On the shipped dataset, ML-drafted rules **match or beat** hand-written and
 public rules on the coverage/FP tradeoff for every covered technique — and, as
 noted above, occasionally find a *more* evasion-robust anchor than the human did.
+
+---
+
+## Evasion-aware auto-hardening (the arms-race, closed)
+
+A rule drafted from *clean* telemetry often anchors on a fragile feature that a
+one-line mutation defeats. The **hardening engine** (`ruleforge/harden.py`) puts
+the mutator *in the drafting loop* — adversarial augmentation for interpretable
+detection rules:
+
+1. augment the positive class with **behavior-preserving mutated variants** of
+   every attack event (rename / obfuscate / reorder / env-indirection / re-encode / timing),
+2. re-rank predicates on the augmented positives vs benign, keeping only the ones
+   that are **high-precision on the original attack *and* mutation-invariant**
+   (high recall across the augmented set), and
+3. rebuild the rule from those evasion-robust anchors — still a human-readable
+   Sigma rule, just one chosen to survive.
+
+![Evasion-aware auto-hardening](figures/hardening_gains.png)
+
+**Shipped result:** hardening the credential-access rule lifts evasion resistance
+**0.83 → 1.00** *and* drops its false-positive rate **0.058 → 0.000** — it learns
+to drop the fragile `process.name: cat` anchor (which `rename_binary` defeats)
+for the mutation-invariant `command_line contains shadow`. And it's **honest
+about limits**: the C2 beacon stays at **0.83** because breaking a beacon's
+regular cadence with the `timing` mutation is a *fundamental* evasion no
+single-event rule can recover — hardening never papers over that.
+
+---
+
+## ATT&CK Navigator layer export
+
+Every run also writes `artifacts/attack_navigator_layer.json`
+(`ruleforge/navigator.py`) — a layer you can load straight into the official
+[MITRE ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/). Each
+covered technique is scored 0–100 from its best rule's coverage / evasion / (1−FP)
+and colored red→green, so detection gaps show up on the *real* ATT&CK matrix, not
+just inside this repo.
 
 ---
 
@@ -204,8 +244,10 @@ Save ML-drafted rules to disk with `python run_pipeline.py --save-drafts`
 
 ```
 RuleForge/
-├── run_pipeline.py            # Tier-1 end-to-end driver
+├── run_pipeline.py            # end-to-end driver (generate→diff→draft→harden→score)
 ├── ruleforge/                 # library (schema, attacks, diff, drafter, scoring...)
+│   ├── harden.py              # evasion-aware auto-hardening (mutation-invariant)
+│   └── navigator.py           # ATT&CK Navigator layer export
 ├── rules/sigma/               # hand-written Sigma rules
 ├── rules/yara/                # sample YARA rules (benign markers)
 ├── figures/make_figures.py    # all charts
@@ -224,9 +266,10 @@ RuleForge/
 - **Tier 2 — real lab:** stand up an isolated VM/container target + collector,
   run the real attack library, and report the **sim-to-real gap** (do rules built
   on synthetic telemetry hold up on real captures?).
-- **Tier 3 — research:** expand the evasion study into a full arms-race — for
-  each rule, how many mutation classes defeat it, and can an evasion-aware
-  redraft recover coverage? Plot the coverage-vs-evasion frontier.
+- **Tier 3 — research (first cut shipped):** the evasion-aware auto-hardening
+  loop (`ruleforge/harden.py`) already redrafts rules to survive mutation and
+  re-scores the gain. Next: expand to more mutation classes per technique and
+  plot the full coverage-vs-evasion frontier across the whole rule set.
 
 ---
 

@@ -18,6 +18,8 @@ import os
 
 from ruleforge.attacks import build_library
 from ruleforge.baselines import public_baselines
+from ruleforge.harden import draft_hardened_sigma
+from ruleforge.navigator import write_layer
 from ruleforge.rule_drafter import draft_sigma, draft_yara, sigma_to_yaml
 from ruleforge.report import (
     coverage_to_json,
@@ -64,9 +66,12 @@ def main() -> None:
           f"{len(yara_rules)} YARA-lite")
 
     # 3) ML-assisted drafting ---------------------------------------------- #
-    print("[3/5] ML-drafting candidate rules from attack-vs-benign diffs ...")
+    print("[3/5] ML-drafting + evasion-hardening candidate rules ...")
     ml_rules = []
+    ml_hard = []
     ml_yara = []
+    import random as _random
+    hrng = _random.Random(args.seed)
     for tech in build_library():
         atk = ds.by_technique(tech.attack_id)
         if not atk:
@@ -75,11 +80,15 @@ def main() -> None:
             r = draft_sigma(tech.attack_id, atk, ds.benign)
             if r:
                 ml_rules.append(r)
+            h = draft_hardened_sigma(tech.attack_id, atk, ds.benign, rng=hrng)
+            if h:
+                ml_hard.append(h)
         else:
             y = draft_yara(tech.attack_id, atk, ds.benign)
             if y:
                 ml_yara.append(y)
-    print(f"      drafted {len(ml_rules)} Sigma + {len(ml_yara)} YARA candidates")
+    print(f"      drafted {len(ml_rules)} Sigma + {len(ml_hard)} hardened + "
+          f"{len(ml_yara)} YARA candidates")
 
     if args.save_drafts and ml_rules:
         draft_dir = os.path.join(args.rules_dir, "ml_drafted")
@@ -92,7 +101,7 @@ def main() -> None:
 
     # 4) Score everything --------------------------------------------------- #
     print("[4/5] Scoring rules (coverage / FP / evasion) ...")
-    all_rules = hand_rules + pub_rules + ml_rules + yara_rules + ml_yara
+    all_rules = hand_rules + pub_rules + ml_rules + ml_hard + yara_rules + ml_yara
     scores = score_ruleset(
         all_rules, ds.attack, ds.benign, seed=args.seed,
         run_evasion=not args.no_evasion,
@@ -100,11 +109,24 @@ def main() -> None:
 
     # 5) Report ------------------------------------------------------------- #
     print("[5/5] Writing report + JSON artifacts ...")
+    coverage = build_coverage(scores)
     scores_to_json(scores, os.path.join(args.out, "scores.json"))
-    coverage_to_json(build_coverage(scores), os.path.join(args.out, "coverage.json"))
+    coverage_to_json(coverage, os.path.join(args.out, "coverage.json"))
+    write_layer(coverage, os.path.join(args.out, "attack_navigator_layer.json"))
     write_markdown_report(
         scores, os.path.join(args.out, "detection_report.md"), dataset_summary=summary
     )
+
+    # Evasion-hardening gain: baseline ML draft vs hardened, per technique.
+    base_by_t = {s.attack_id: s for s in scores if s.source == "ml-drafted"}
+    hard_by_t = {s.attack_id: s for s in scores if s.source == "ml-hardened"}
+    if base_by_t and hard_by_t:
+        print("\n=== Evasion-hardening gains (ml-drafted -> ml-hardened) ===")
+        for tid in sorted(set(base_by_t) & set(hard_by_t)):
+            b, h = base_by_t[tid], hard_by_t[tid]
+            arrow = "↑" if h.evasion_res > b.evasion_res else ("=" if h.evasion_res == b.evasion_res else "↓")
+            print(f"  {tid:10s} evasion {b.evasion_res:.2f} -> {h.evasion_res:.2f} {arrow}"
+                  f"   (fp {b.fp_rate:.3f} -> {h.fp_rate:.3f}, cov {b.coverage:.2f} -> {h.coverage:.2f})")
 
     # Console scoreboard
     print("\n=== Detection Scoreboard (top by quality) ===")

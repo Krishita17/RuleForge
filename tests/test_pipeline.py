@@ -106,6 +106,44 @@ def test_mutator_produces_all_types():
     assert types == set(MUTATIONS.keys())
 
 
+def test_flatten_gates_fields_by_event_type():
+    """Numeric network fields must be absent on non-network events, so a
+    predicate like network.bytes_sent|lte:300 cannot match a process event."""
+    ds = _dataset()
+    proc = next(e for e in ds.attack if e.event_type == "process_creation")
+    net = next(e for e in ds.attack if e.event_type == "network_connection")
+    assert "network.bytes_sent" not in proc.flatten()
+    assert "network.bytes_sent" in net.flatten()
+
+
+def test_hardening_never_worse_and_helps_credential_access():
+    from ruleforge.harden import draft_hardened_sigma
+
+    ds = _dataset(benign=1500, repeats=20)
+    rng = random.Random(1710)
+    base_rules, hard_rules = [], []
+    for tid in ("T1003", "T1059.001", "T1071", "T1082", "T1547.001", "T1053.003"):
+        atk = ds.by_technique(tid)
+        b = draft_sigma(tid, atk, ds.benign)
+        h = draft_hardened_sigma(tid, atk, ds.benign, rng=rng)
+        if b:
+            base_rules.append(b)
+        if h:
+            hard_rules.append(h)
+    base = {s.attack_id: s for s in score_ruleset(base_rules, ds.attack, ds.benign)}
+    hard = {s.attack_id: s for s in score_ruleset(hard_rules, ds.attack, ds.benign)}
+
+    # Hardening must not reduce mean evasion resistance across techniques.
+    shared = sorted(set(base) & set(hard))
+    mean_b = sum(base[t].evasion_res for t in shared) / len(shared)
+    mean_h = sum(hard[t].evasion_res for t in shared) / len(shared)
+    assert mean_h >= mean_b - 1e-9, (mean_b, mean_h)
+
+    # Credential access is the showcase win: better evasion AND lower FP.
+    assert hard["T1003"].evasion_res >= base["T1003"].evasion_res
+    assert hard["T1003"].fp_rate <= base["T1003"].fp_rate + 1e-9
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0

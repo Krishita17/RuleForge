@@ -323,6 +323,120 @@
     }
   },
   {
+    "rule_title": "ML-hardened: PowerShell Encoded Command",
+    "attack_id": "T1059.001",
+    "source": "ml-hardened",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "ML-hardened: System Information Discovery",
+    "attack_id": "T1082",
+    "source": "ml-hardened",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 75,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "ML-hardened: Registry Run Key Persistence",
+    "attack_id": "T1547.001",
+    "source": "ml-hardened",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "ML-hardened: Cron Job Persistence",
+    "attack_id": "T1053.003",
+    "source": "ml-hardened",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "ML-hardened: OS Credential Access",
+    "attack_id": "T1003",
+    "source": "ml-hardened",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 1.0,
+    "quality": 1.0,
+    "n_attack": 25,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 1.0,
+      "reencode": 1.0
+    }
+  },
+  {
+    "rule_title": "ML-hardened: C2 Beacon",
+    "attack_id": "T1071",
+    "source": "ml-hardened",
+    "coverage": 1.0,
+    "fp_rate": 0.0,
+    "evasion_res": 0.8333,
+    "quality": 0.9583,
+    "n_attack": 150,
+    "n_benign": 4000,
+    "per_mutation": {
+      "rename_binary": 1.0,
+      "case_obfuscate": 1.0,
+      "flag_reorder": 1.0,
+      "env_indirection": 1.0,
+      "timing": 0.0,
+      "reencode": 1.0
+    }
+  },
+  {
     "rule_title": "RuleForge_Dropper_Marker",
     "attack_id": "T1105",
     "source": "handwritten",

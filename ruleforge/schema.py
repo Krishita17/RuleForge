@@ -63,27 +63,49 @@ class Event:
     def flatten(self) -> Dict[str, Any]:
         """Return a flat dotted-key view used by the Sigma matcher.
 
+        Fields are gated by ``event_type`` so that fields irrelevant to an event
+        are *absent* (not present-with-a-zero), mirroring real Sysmon/EDR
+        schemas where, e.g., a process-creation event carries no NetworkSent
+        field. This is what makes numeric predicates such as
+        ``network.bytes_sent|lte: 300`` safe: they cannot match a process event.
+
         Example keys: ``process.command_line``, ``process.image``,
         ``file.target_filename``, ``network.dest_port``.
         """
-        return {
+        flat: Dict[str, Any] = {
             "event_type": self.event_type,
             "host": self.host,
             "user": self.user,
-            "process.image": self.image,
-            "process.name": self.process_name,
-            "process.command_line": self.command_line,
-            "process.parent_image": self.parent_image,
-            "process.parent_name": self.parent_name,
-            "file.target_filename": self.target_filename,
-            "file.marker": self.file_marker,
-            "network.dest_ip": self.dest_ip,
-            "network.dest_port": self.dest_port,
-            "network.bytes_sent": self.bytes_sent,
-            "network.beacon_interval": self.beacon_interval,
-            "registry.key": self.registry_key,
-            "registry.value": self.registry_value,
         }
+        et = self.event_type
+        # Some process context (image/command_line) is present on registry_set
+        # too, matching how EDRs attribute a registry write to a process.
+        if et in ("process_creation", "registry_set"):
+            flat.update({
+                "process.image": self.image,
+                "process.name": self.process_name,
+                "process.command_line": self.command_line,
+                "process.parent_image": self.parent_image,
+                "process.parent_name": self.parent_name,
+            })
+        if et == "file_write":
+            flat.update({
+                "file.target_filename": self.target_filename,
+                "file.marker": self.file_marker,
+            })
+        if et == "network_connection":
+            flat.update({
+                "network.dest_ip": self.dest_ip,
+                "network.dest_port": self.dest_port,
+                "network.bytes_sent": self.bytes_sent,
+                "network.beacon_interval": self.beacon_interval,
+            })
+        if et == "registry_set":
+            flat.update({
+                "registry.key": self.registry_key,
+                "registry.value": self.registry_value,
+            })
+        return flat
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
